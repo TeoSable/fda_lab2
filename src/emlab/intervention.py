@@ -74,6 +74,7 @@ class Regression:
             initial[index] = value
 
         def expand(parameters):
+            """Restore fixed coefficients in the optimization vector."""
             theta = initial.copy()
             theta[free] = parameters
             return theta

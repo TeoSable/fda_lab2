@@ -54,6 +54,7 @@ class ExperimentConfig:
     notebook_timeout_seconds: int = 7200
 
     def __post_init__(self):
+        """Validate resampling sizes and intervention settings."""
         if self.bootstrap_replicates < 2 or self.intervention_repeats < 1:
             raise ValueError("Use at least two bootstrap draws and one repeat")
         if 0.0 not in self.levels or self.example_alpha not in self.levels:

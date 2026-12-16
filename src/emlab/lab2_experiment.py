@@ -34,12 +34,15 @@ class ExperimentResults:
     decisions: list
 
     def baseline_key(self, name, loss):
+        """Return the archive key for baseline parameter draws."""
         return f"{name}_{loss}_baseline"
 
     def sample_key(self, name, loss, alpha, repeat):
+        """Return the archive key for one intervention repeat."""
         return f"{name}_{loss}_a{float(alpha)}_r{repeat}"
 
     def example_draws(self, name, loss):
+        """Return the draws selected by the example configuration."""
         return self.arrays[
             self.sample_key(
                 name,
@@ -51,12 +54,14 @@ class ExperimentResults:
 
 
 def _write_json(path, content):
+    """Serialize metadata as UTF-8 JSON."""
     path.write_text(
         json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
 
 def _fingerprint(datasets, config):
+    """Hash configuration, numerical inputs and code for cache validation."""
     digest = hashlib.sha256()
     settings = {
         "version": CACHE_VERSION,
@@ -84,6 +89,7 @@ def _fingerprint(datasets, config):
 
 
 def _record_condition(results, name, loss, alpha, repeat, draws, point, diag):
+    """Append estimates, intervals and distances for one condition."""
     model = results.datasets[name].model
     baseline = results.arrays[results.baseline_key(name, loss)]
     raw, scaled = marginal_w1(baseline, draws)
@@ -107,6 +113,7 @@ def _record_condition(results, name, loss, alpha, repeat, draws, point, diag):
 
 
 def _bootstrap_dataset(results, name):
+    """Fit baseline and interventions with a shared resampling plan."""
     model = results.datasets[name].model
     config = results.config
     generator = np.random.default_rng(config.seed + BOOTSTRAP_SEED_OFFSET)
@@ -195,6 +202,7 @@ def decide_elements(dataset, point, boundary_fraction, config):
 
 
 def _calculate_decisions(results):
+    """Evaluate coefficient ablations for every dataset."""
     for name, dataset in results.datasets.items():
         boundary_fraction = max(
             diag["boundary_fraction"]
@@ -212,6 +220,7 @@ def _calculate_decisions(results):
 
 
 def _load_cache(results, fingerprint):
+    """Restore saved draws after checking their fingerprint."""
     output = results.output
     manifest = json.loads((output / "cache_manifest.json").read_text())
     if manifest.get("fingerprint") != fingerprint:

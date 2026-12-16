@@ -57,6 +57,7 @@ def configure_plots():
 
 
 def _finish(figure, results, filename):
+    """Save, display and close the supplied figure."""
     figure.tight_layout()
     figure.savefig(results.output / f"{filename}.png", bbox_inches="tight")
     plt.show()

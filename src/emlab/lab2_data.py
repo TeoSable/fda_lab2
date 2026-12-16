@@ -44,6 +44,7 @@ class SellmeierPredictor:
     include_offset: bool = False
 
     def design(self, wavelengths):
+        """Return the wavelength-by-coefficient design matrix."""
         squared = np.asarray(wavelengths)[:, None] ** 2
         matrix = squared / (squared - self.resonances)
         if self.include_offset:
@@ -51,10 +52,12 @@ class SellmeierPredictor:
         return matrix
 
     def __call__(self, wavelengths, theta):
+        """Evaluate dispersion for the supplied coefficients."""
         return self.design(wavelengths) @ theta
 
 
 def _rlc_dataset(root, config):
+    """Prepare training and held-out currents from laboratory 1."""
     data = np.genfromtxt(
         root / "results/synthetic_transient.csv", delimiter=",", names=True
     )
@@ -83,6 +86,7 @@ def _rlc_dataset(root, config):
 
 
 def _material_dataset(root, config, name, limits, index):
+    """Prepare noisy dispersion observations and validation values."""
     document, provenance = load_material(name, root / "data/raw")
     provenance["cache_mtime_utc"] = provenance.pop("retrieved_at_utc")
     manifest = json.loads((root / "data/provenance.json").read_text())

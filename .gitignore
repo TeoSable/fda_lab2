@@ -4,3 +4,11 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 tmp/
+.ruff_cache/
+.DS_Store
+*.log
+*.egg-info/
+results/lab2/cache_manifest.json
+slides/
+maxwell_presentation.pdf
+maxwell_lab.ipynb

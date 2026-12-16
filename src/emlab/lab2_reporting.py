@@ -11,6 +11,7 @@ from .lab2_config import DECISION_LOSS, OFFSET_PARAMETER_NAME
 
 
 def _table(headers, rows):
+    """Display rows as a notebook Markdown table."""
     lines = ["|" + "|".join(headers) + "|"]
     lines.append("|" + "|".join("---" for _ in headers) + "|")
     lines.extend("|" + "|".join(map(str, row)) + "|" for row in rows)
